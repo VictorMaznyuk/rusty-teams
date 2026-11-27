@@ -143,6 +143,8 @@ pub struct AppState {
     /// Chats with new messages per org that is not open, for the account menu badge.
     pub org_unread: HashMap<String, HashSet<String>>,
     pub pending_jump: Option<(String, String)>,
+    /// A message link waiting until a sync brings its conversation into the sidebar.
+    pub pending_link: Option<teams_core::MessageLinkTarget>,
     pub cards: CardState,
     pub task_dialog: Option<TaskDialogState>,
     pub bot_apps: HashMap<String, Vec<ChatApp>>,
@@ -324,6 +326,7 @@ impl AppState {
             orgs: app_base::orgs::Orgs::default(),
             org_unread: HashMap::new(),
             pending_jump: None,
+            pending_link: None,
             cards: CardState::default(),
             task_dialog: None,
             bot_apps: HashMap::new(),
