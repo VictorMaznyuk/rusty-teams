@@ -1,4 +1,4 @@
-use app_base::orgs::{OPEN_CONVERSATION_FLAG, Org, Orgs};
+use app_base::orgs::{OPEN_CONVERSATION_FLAG, OPEN_LINK_FLAG, Org, Orgs};
 use gpui_kit::Context;
 
 use crate::app_state::AppState;
@@ -90,7 +90,7 @@ fn restart_arguments(
     let mut arguments = Vec::new();
     let mut current = current;
     while let Some(argument) = current.next() {
-        if argument == OPEN_CONVERSATION_FLAG {
+        if argument == OPEN_CONVERSATION_FLAG || argument == OPEN_LINK_FLAG {
             current.next();
             continue;
         }
@@ -110,6 +110,21 @@ mod tests {
     #[test]
     fn a_restart_keeps_the_flags_and_replaces_the_open_target() {
         let current = ["--endpoint", "x", OPEN_CONVERSATION_FLAG, "19:old"].map(Into::into);
+        assert_eq!(
+            restart_arguments(current.into_iter(), Some("19:new")),
+            ["--endpoint", "x", OPEN_CONVERSATION_FLAG, "19:new"].map(std::ffi::OsString::from)
+        );
+    }
+
+    #[test]
+    fn a_restart_drops_an_earlier_message_link() {
+        let current = [
+            "--endpoint",
+            "x",
+            OPEN_LINK_FLAG,
+            "msteams:/l/message/19:old/1",
+        ]
+        .map(Into::into);
         assert_eq!(
             restart_arguments(current.into_iter(), Some("19:new")),
             ["--endpoint", "x", OPEN_CONVERSATION_FLAG, "19:new"].map(std::ffi::OsString::from)

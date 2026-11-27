@@ -9,6 +9,8 @@ use serde::{Deserialize, Serialize};
 pub const ORGS_FILE: &str = "orgs.json";
 /// Start flag that opens one chat once its org has loaded, used when a toast of another org is clicked.
 pub const OPEN_CONVERSATION_FLAG: &str = "--open-conversation";
+/// Start flag that opens a Teams message link at that message, the way the OS hands such a link to the app.
+pub const OPEN_LINK_FLAG: &str = "--open-link";
 const HOME_DATABASE: &str = "cache.sqlite3";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
