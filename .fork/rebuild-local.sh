@@ -4,6 +4,7 @@
 #
 #   bash .fork/rebuild-local.sh            # rebuild and push (CI and by hand)
 #   DRY_RUN=1 bash .fork/rebuild-local.sh  # rebuild in a scratch worktree, push nothing
+#   PATCHES="feat/a feat/b" DRY_RUN=1 …    # try another patch list instead of .fork/patches
 #
 # Prints one status line: UNCHANGED, CHANGED <sha> or CONFLICT <branch> <commit> followed by the files.
 # Exit codes: 0 unchanged or rebuilt, 3 conflict (nothing pushed, the old `local` stays), 2 setup error.
@@ -59,7 +60,7 @@ while read -r branch; do
       exit 3
     fi
   done
-done <.fork/patches
+done < <(if [[ -n "${PATCHES:-}" ]]; then tr ' ' '\n' <<<"$PATCHES"; else cat .fork/patches; fi)
 
 if [[ ${#dropped[@]} -gt 0 ]]; then
   for branch in "${dropped[@]}"; do
