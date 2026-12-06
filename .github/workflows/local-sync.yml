@@ -1,0 +1,120 @@
+# Fork only: lives on the fork's `local` branch and is never sent upstream.
+# Rebuilds `local` = upstream main + the branches in .fork/patches (.fork/rebuild-local.sh), then runs the
+# upstream Test and Build workflows on it and publishes the Windows build as a fork release.
+# Release tags start with `local-`, not `v`: a `v` tag would switch on the app's updater, which follows the
+# upstream releases and would replace this build with one that lacks the patches.
+name: Local sync
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Build and release even when local did not change"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: local-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Rebuild local
+    if: github.repository == 'VictorMaznyuk/rusty-teams'
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.rebuild.outputs.status }}
+      sha: ${{ steps.rebuild.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: local
+          fetch-depth: 0
+          # GITHUB_TOKEN may not push commits that touch .github/workflows; the sync token (fine-grained,
+          # this repository only: Contents, Workflows, Issues, Actions) can.
+          token: ${{ secrets.FORK_SYNC_TOKEN || github.token }}
+      - name: Rebuild
+        id: rebuild
+        env:
+          GH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN || github.token }}
+        run: |
+          git remote add upstream https://github.com/danieldaeschle/rusty-teams.git
+          git config user.name "fork-sync"
+          git config user.email "fork-sync@users.noreply.github.com"
+          set +e
+          bash .fork/rebuild-local.sh
+          rc=$?
+          set -e
+          if [ "$rc" = 3 ]; then
+            echo "::warning::patch conflict, local stays as it was"
+          elif [ "$rc" != 0 ]; then
+            exit "$rc"
+          fi
+      - name: Report conflict
+        if: steps.rebuild.outputs.status == 'conflict'
+        env:
+          GH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN || github.token }}
+        run: |
+          title="local sync: ${{ steps.rebuild.outputs.branch }} no longer applies to upstream main"
+          body="Commit ${{ steps.rebuild.outputs.commit }} of \`${{ steps.rebuild.outputs.branch }}\` conflicts with upstream main in: ${{ steps.rebuild.outputs.files }}
+
+          The previous \`local\` build stays in use. Rebase the branch on upstream main, resolve, push it, then run Local sync again.
+          Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$open" ]; then gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
+          exit 1
+
+  build:
+    name: Test, build and release
+    needs: sync
+    if: needs.sync.outputs.status == 'changed' || (needs.sync.outputs.status == 'unchanged' && inputs.force)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ needs.sync.outputs.sha }}
+    steps:
+      - name: Run the upstream Test and Build workflows on local
+        run: |
+          started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run test.yml -R "$GITHUB_REPOSITORY" --ref local
+          gh workflow run build.yml -R "$GITHUB_REPOSITORY" --ref local
+          find_run() {
+            for _ in $(seq 1 30); do
+              id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow "$1" --branch local --event workflow_dispatch \
+                --created ">=$started" --json databaseId,headSha --jq "[.[] | select(.headSha == \"$SHA\")][0].databaseId")
+              if [ -n "$id" ]; then echo "$id"; return; fi
+              sleep 10
+            done
+            echo "no $1 run for $SHA" >&2; exit 1
+          }
+          test_run=$(find_run test.yml); build_run=$(find_run build.yml)
+          echo "BUILD_RUN=$build_run" >>"$GITHUB_ENV"
+          gh run watch "$test_run" -R "$GITHUB_REPOSITORY" --exit-status --interval 60 >/dev/null
+          # Only the Windows job decides: the release ships the Windows build, a macOS or Linux failure does not block it.
+          gh run watch "$build_run" -R "$GITHUB_REPOSITORY" --interval 60 >/dev/null || true
+          windows=$(gh run view "$build_run" -R "$GITHUB_REPOSITORY" --json jobs --jq '[.jobs[] | select(.name == "Windows")][0].conclusion')
+          if [ "$windows" != "success" ]; then echo "::error::Windows build: $windows"; exit 1; fi
+      - name: Publish the Windows build as a fork release
+        run: |
+          gh run download "$BUILD_RUN" -R "$GITHUB_REPOSITORY" -n teams-windows-amd64 -D dist
+          short=${SHA:0:7}
+          asset="rusty-teams-local-$short-windows-amd64.exe"
+          mv dist/teams.exe "dist/$asset"
+          (cd dist && sha256sum "$asset" >"$asset.sha256")
+          tag="local-$(date -u +%Y%m%d)-$short"
+          notes="local = upstream main + the patch branches below, built from $SHA.
+
+          $(gh api "repos/$GITHUB_REPOSITORY/contents/.fork/patches?ref=$SHA" --jq .content | base64 -d | grep -v '^#')
+
+          Install with update-rusty-teams.ps1. The tag has no v prefix, so the app's updater stays off."
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$tag" --notes "$notes" --latest \
+            "dist/$asset" "dist/$asset.sha256"
