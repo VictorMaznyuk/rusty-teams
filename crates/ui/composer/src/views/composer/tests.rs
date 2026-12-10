@@ -821,6 +821,25 @@ mod keys {
     }
 
     #[gpui_kit::test]
+    fn undo_brings_back_the_draft_a_replace_overwrote(cx: &mut TestAppContext) {
+        let mut typist = typist(cx);
+        typist.type_text("my notes");
+        let composer = typist.composer.clone();
+        typist.act(|window, cx| {
+            composer.update(cx, |composer, cx| {
+                composer.offer_for_test("A polished message.");
+                composer.replace_with_rewrite(window, cx);
+            });
+        });
+        assert_eq!(typist.value(), "A polished message.");
+        typist.press("ctrl-z");
+        assert_eq!(typist.value(), "my notes");
+        typist.press("ctrl-y");
+        assert_eq!(typist.value(), "A polished message.");
+    }
+
+    #[cfg_attr(target_os = "macos", ignore = "needs Ctrl bindings")]
+    #[gpui_kit::test]
     fn deleting_the_token_drops_the_image_and_undo_brings_it_back(cx: &mut TestAppContext) {
         let mut typist = typist(cx);
         typist.type_text("ab");
