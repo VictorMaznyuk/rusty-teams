@@ -84,6 +84,7 @@ pub fn build(state: &AppState, conversation_id: &str, message_id: &str) -> Optio
         .map(|entry| ThreadMessage {
             sender: sender_of(entry),
             text: message_text(entry),
+            message_id: entry.message_id.clone(),
             time: entry
                 .created_at
                 .with_timezone(&Local)
@@ -146,6 +147,7 @@ pub fn recent_thread(state: &AppState, conversation_id: &str) -> Vec<ThreadMessa
         .map(|entry| ThreadMessage {
             sender: sender_of(&entry),
             text: message_text(&entry),
+            message_id: entry.message_id.clone(),
             time: entry
                 .created_at
                 .with_timezone(&Local)
