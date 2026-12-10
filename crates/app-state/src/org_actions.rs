@@ -118,7 +118,7 @@ impl AppState {
             }
             return;
         }
-        // A message link still waiting for its chat may be in the org the next process opens.
+        // A Teams link still waiting for its conversation may be in the org the next process opens.
         let link = self
             .pending_link_to_keep()
             .map(|link| (OPEN_LINK_FLAG, link));

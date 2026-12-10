@@ -206,7 +206,8 @@ pub struct AppState {
     /// A failed org restart is told once; the refused guest org asks for it again on every retry.
     pub(crate) org_restart_failure_shown: bool,
     pub pending_jump: Option<MessageJump>,
-    /// A message link waiting until a sync brings its conversation into the sidebar.
+    /// A Teams link waiting until a sync brings its conversation into the sidebar, or until the app
+    /// can look up a new-chat link's people.
     pub pending_link: Option<crate::call::remote_command::PendingLink>,
     /// Counts the Teams links opened; an older link still resolving gives way to a newer one.
     pub link_generation: u64,
@@ -2562,7 +2563,7 @@ mod tests {
     }
 
     #[gpui_kit::test]
-    fn a_link_that_is_not_a_message_link_raises_a_notice(cx: &mut TestAppContext) {
+    fn an_unreadable_link_raises_a_notice(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
         let store = Arc::new(Store::open_in_memory().unwrap());
         let app = cx.update(|cx| cx.new(|_| AppState::new(store.clone(), Mode::default())));
