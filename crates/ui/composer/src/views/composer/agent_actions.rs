@@ -2,6 +2,7 @@
 
 use std::rc::Rc;
 
+use agents::AgentSettings;
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::menu::DropdownMenu as _;
@@ -15,6 +16,20 @@ use crate::views::widgets::icon;
 
 pub const AGENT_ACTIONS_BUTTON_TAG: &str = "composer/actions/agents";
 const BUTTON_LABEL: &str = "Agent actions";
+
+/// Label and writer name of each action, in menu order.
+fn menu_names(settings: &AgentSettings) -> Vec<(String, String)> {
+    settings
+        .actions
+        .iter()
+        .map(|action| {
+            let writer = crate::agents::draft_action::draft_writer(settings, action)
+                .map(|profile| profile.name.clone())
+                .unwrap_or_else(|| COPILOT_NAME.to_owned());
+            (action.label.clone(), writer)
+        })
+        .collect()
+}
 
 impl Composer {
     pub(super) fn render_agent_actions_button(
@@ -32,13 +47,11 @@ impl Composer {
         let entries: Vec<DelegateEntry> = settings
             .actions
             .iter()
-            .map(|action| {
-                let agent_name = crate::agents::draft_action::draft_writer(&settings, action)
-                    .map(|profile| profile.name.clone())
-                    .unwrap_or_else(|| COPILOT_NAME.to_owned());
+            .zip(menu_names(&settings))
+            .map(|(action, (label, agent_name))| {
                 let (composer, action_id) = (composer.clone(), action.id.clone());
                 DelegateEntry {
-                    label: action.label.clone(),
+                    label,
                     agent_name,
                     action: Rc::new(move |_, cx| {
                         composer
@@ -64,5 +77,57 @@ impl Composer {
                         }),
                 ),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use agents::{AgentAction, AgentBackend, AgentProfile, AgentSettings};
+
+    use super::menu_names;
+
+    fn chat_profile(id: &str, name: &str) -> AgentProfile {
+        AgentProfile {
+            id: id.to_owned(),
+            name: name.to_owned(),
+            backend: AgentBackend::Anthropic {
+                model: "model".to_owned(),
+                api_key: String::new(),
+            },
+            ..AgentProfile::default()
+        }
+    }
+
+    fn action(label: &str, agent_id: &str) -> AgentAction {
+        AgentAction {
+            id: label.to_lowercase(),
+            label: label.to_owned(),
+            agent_id: agent_id.to_owned(),
+            ..AgentAction::default()
+        }
+    }
+
+    #[test]
+    fn the_menu_names_the_chat_agent_then_write_with_then_copilot() {
+        let mut settings = AgentSettings {
+            agents: vec![chat_profile("a", "Alpha"), chat_profile("w", "Writer")],
+            actions: vec![action("One", "a"), action("Two", "cli-agent")],
+            ..AgentSettings::default()
+        };
+        assert_eq!(
+            menu_names(&settings),
+            [
+                ("One".to_owned(), "Alpha".to_owned()),
+                ("Two".to_owned(), "Copilot".to_owned())
+            ]
+        );
+        settings.write_with = "w".to_owned();
+        assert_eq!(
+            menu_names(&settings),
+            [
+                ("One".to_owned(), "Alpha".to_owned()),
+                ("Two".to_owned(), "Writer".to_owned())
+            ]
+        );
     }
 }
