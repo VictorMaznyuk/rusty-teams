@@ -21,7 +21,7 @@ use teams_core::{
     reverse_edits,
 };
 
-mod agent_actions;
+pub(crate) mod agent_actions;
 mod attach_menu;
 mod cloud_picker;
 mod code_language;
