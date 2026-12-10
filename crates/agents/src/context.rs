@@ -8,6 +8,7 @@ pub struct ThreadMessage {
     pub sender: String,
     pub text: String,
     pub time: String,
+    pub message_id: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -130,6 +131,7 @@ mod tests {
                     sender: format!("User{index}"),
                     text: format!("text {index}"),
                     time: "10:00".to_string(),
+                    ..ThreadMessage::default()
                 })
                 .collect(),
         }
