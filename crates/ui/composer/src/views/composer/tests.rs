@@ -840,6 +840,82 @@ mod keys {
 
     #[cfg_attr(target_os = "macos", ignore = "needs Ctrl bindings")]
     #[gpui_kit::test]
+    fn undo_after_a_replace_still_sends_the_mention(cx: &mut TestAppContext) {
+        let mut typist = typist(cx);
+        let composer = typist.composer.clone();
+        typist.act(|window, cx| {
+            composer.update(cx, |composer, cx| {
+                let draft = teams_core::Draft::from_markdown("@Anna yes tomorrow");
+                let content = composer.with_mention_tokens(
+                    gpui_kit::component::input::InputContent::new(draft.text().to_owned()),
+                    &draft,
+                    &[teams_core::MentionInput::user("u1", "Anna")],
+                );
+                composer.load_draft(draft, content, window, cx);
+                assert_eq!(composer.outgoing(cx).unwrap().mentions.len(), 1, "before");
+                composer.offer_for_test("A polished message.");
+                composer.replace_with_rewrite(window, cx);
+            });
+        });
+        assert_eq!(typist.value(), "A polished message.");
+        assert!(typist.outgoing().mentions.is_empty());
+        typist.press("ctrl-z");
+        assert_eq!(typist.value(), "@Anna yes tomorrow");
+        assert_eq!(typist.outgoing().mentions.len(), 1);
+    }
+
+    fn rewrite_state(typist: &mut Typist<'_>) -> (bool, Option<String>) {
+        let composer = typist.composer.clone();
+        typist.cx.update(|cx| composer.read(cx).state_for_test())
+    }
+
+    #[gpui_kit::test]
+    fn an_empty_draft_runs_for_an_agent_action_but_not_for_a_chip(cx: &mut TestAppContext) {
+        let mut typist = typist(cx);
+        let composer = typist.composer.clone();
+        typist.act(|_, cx| {
+            composer.update(cx, |composer, cx| {
+                composer.conversation_id = Some("19:chat".to_owned());
+                composer.start_for_test(true, cx);
+            });
+        });
+        assert_eq!(rewrite_state(&mut typist).1.as_deref(), Some("waiting"));
+        typist.act(|_, cx| {
+            composer.update(cx, |composer, cx| composer.start_for_test(false, cx));
+        });
+        let (_, state) = rewrite_state(&mut typist);
+        assert!(
+            state
+                .as_deref()
+                .is_some_and(|text| text.starts_with("failed: Type a message first")),
+            "{state:?}"
+        );
+    }
+
+    #[gpui_kit::test]
+    fn an_action_that_no_longer_exists_says_so_and_closes_customised(cx: &mut TestAppContext) {
+        let mut typist = typist(cx);
+        let composer = typist.composer.clone();
+        typist.act(|_, cx| {
+            let app = composer.read(cx).app.clone();
+            crate::agents::install(app, cx);
+            composer.update(cx, |composer, cx| {
+                composer.conversation_id = Some("19:chat".to_owned());
+                composer.open_custom_for_test();
+                composer.request_agent_action("gone", cx);
+            });
+        });
+        assert_eq!(
+            rewrite_state(&mut typist),
+            (
+                false,
+                Some("failed: This action no longer exists.".to_owned())
+            )
+        );
+    }
+
+    #[cfg_attr(target_os = "macos", ignore = "needs Ctrl bindings")]
+    #[gpui_kit::test]
     fn deleting_the_token_drops_the_image_and_undo_brings_it_back(cx: &mut TestAppContext) {
         let mut typist = typist(cx);
         typist.type_text("ab");
