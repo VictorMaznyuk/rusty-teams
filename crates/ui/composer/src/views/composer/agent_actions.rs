@@ -26,15 +26,25 @@ fn menu_actions(settings: &AgentSettings) -> impl Iterator<Item = &AgentAction> 
         .filter(|action| !action.ask_extra_instructions)
 }
 
-/// Label and writer name of each action, in menu order.
-fn menu_names(settings: &AgentSettings) -> Vec<(String, String)> {
+/// Id, label and writer name of each action, in menu order. The menu renders from this one list
+/// so a label can never open another action.
+fn menu_entries(settings: &AgentSettings) -> Vec<(String, String, String)> {
     menu_actions(settings)
         .map(|action| {
             let writer = crate::agents::draft_action::draft_writer(settings, action)
                 .map(|profile| profile.name.clone())
                 .unwrap_or_else(|| COPILOT_NAME.to_owned());
-            (action.label.clone(), writer)
+            (action.id.clone(), action.label.clone(), writer)
         })
+        .collect()
+}
+
+/// Label and writer name of each action, in menu order.
+#[cfg(test)]
+fn menu_names(settings: &AgentSettings) -> Vec<(String, String)> {
+    menu_entries(settings)
+        .into_iter()
+        .map(|(_, label, writer)| (label, writer))
         .collect()
 }
 
@@ -47,14 +57,14 @@ impl Composer {
             return None;
         }
         let settings = crate::agents::runs_handle(cx)?.read(cx).settings().clone();
-        if menu_actions(&settings).next().is_none() {
+        if menu_entries(&settings).is_empty() {
             return None;
         }
         let composer = cx.entity().downgrade();
-        let entries: Vec<DelegateEntry> = menu_actions(&settings)
-            .zip(menu_names(&settings))
-            .map(|(action, (label, agent_name))| {
-                let (composer, action_id) = (composer.clone(), action.id.clone());
+        let entries: Vec<DelegateEntry> = menu_entries(&settings)
+            .into_iter()
+            .map(|(action_id, label, agent_name)| {
+                let composer = composer.clone();
                 DelegateEntry {
                     label,
                     agent_name,
@@ -89,7 +99,7 @@ impl Composer {
 mod tests {
     use agents::{AgentAction, AgentBackend, AgentProfile, AgentSettings};
 
-    use super::menu_names;
+    use super::{menu_entries, menu_names};
 
     fn chat_profile(id: &str, name: &str) -> AgentProfile {
         AgentProfile {
@@ -110,6 +120,31 @@ mod tests {
             agent_id: agent_id.to_owned(),
             ..AgentAction::default()
         }
+    }
+
+    #[test]
+    fn each_menu_entry_keeps_its_own_action_id_around_a_dropped_action() {
+        let mut middle = AgentAction::build_this("claude");
+        middle.id = "middle".to_owned();
+        let mut first = AgentAction::answer_this("claude");
+        first.id = "first".to_owned();
+        let mut last = AgentAction::answer_this("claude");
+        (last.id, last.label) = ("last".to_owned(), "Last one".to_owned());
+        let settings = AgentSettings {
+            actions: vec![first, middle, last],
+            ..AgentSettings::default()
+        };
+        let entries: Vec<_> = menu_entries(&settings)
+            .into_iter()
+            .map(|(id, label, _)| (id, label))
+            .collect();
+        assert_eq!(
+            entries,
+            [
+                ("first".to_owned(), "Answer this".to_owned()),
+                ("last".to_owned(), "Last one".to_owned())
+            ]
+        );
     }
 
     #[test]
