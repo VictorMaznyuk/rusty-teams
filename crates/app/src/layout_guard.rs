@@ -190,6 +190,7 @@ pub(crate) mod frames {
         CALLS_DIAL_TAG, CALLS_DIAL_TO_TAG, CALLS_HISTORY_FILTERS_TAG, CALLS_HISTORY_TAG,
         CALLS_HISTORY_TITLE_TAG, PAGE_PADDING, history_filter_selector,
     };
+    use crate::views::composer::agent_actions::AGENT_ACTIONS_BUTTON_TAG;
     use crate::views::composer::delivery::{
         COMPOSER_IMPORTANCE_LABEL_TAG, COMPOSER_URGENT_BANNER_TAG, DELIVERY_MENU_TAG,
     };
@@ -1655,6 +1656,26 @@ pub(crate) mod frames {
         assert_eq!(
             visual.debug_bounds(COMPOSER_INPUT_TAG).unwrap().size.width,
             compact.size.width
+        );
+    }
+
+    #[gpui_kit::test]
+    fn the_robot_button_shows_in_a_composer_wide_enough_for_it(cx: &mut TestAppContext) {
+        let (handle, _) = mount(cx);
+        let mut visual = VisualTestContext::from_window(handle, cx);
+        visual.simulate_resize(size(px(1280.), px(800.)));
+        collect(&mut visual, Some(AGENT_ACTIONS_BUTTON_TAG));
+        let robot = visual
+            .debug_bounds(AGENT_ACTIONS_BUTTON_TAG)
+            .expect("the robot button renders");
+        let actions = visual
+            .debug_bounds(COMPOSER_ACTIONS_TAG)
+            .expect("composer actions");
+        assert!(
+            contains(actions, robot),
+            "robot {} outside the composer actions {}",
+            describe(robot),
+            describe(actions)
         );
     }
 
