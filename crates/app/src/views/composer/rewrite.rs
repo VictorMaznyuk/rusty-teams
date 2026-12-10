@@ -8,7 +8,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use teams_core::{ComposeAction, ComposeAdjustment, Draft, OBJECT_MARK, TABLE_MARK, html_to_spans};
 
-use super::{COMPOSER_BUTTON_SIZE, COMPOSER_ICON_SIZE, Composer};
+use super::{COMPOSER_BUTTON_SIZE, COMPOSER_ICON_SIZE, Composer, StepKind};
 use crate::i18n::{tr, tr_with};
 use crate::runtime;
 use crate::theme::{self, ElevatedSurface as _};
@@ -342,7 +342,17 @@ impl Composer {
         .detach();
     }
 
-    fn replace_with_rewrite(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    #[cfg(test)]
+    pub(super) fn offer_for_test(&mut self, text: &str) {
+        self.rewrite.open = true;
+        self.rewrite.result = Some(RewriteResult {
+            label: "Test".to_owned(),
+            writer: COPILOT_NAME.to_owned(),
+            answer: RewriteAnswer::Ready(Draft::from_markdown(text)),
+        });
+    }
+
+    pub(super) fn replace_with_rewrite(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(RewriteAnswer::Ready(draft)) =
             self.rewrite.result.as_ref().map(|result| &result.answer)
         else {
@@ -350,12 +360,20 @@ impl Composer {
         };
         let draft = draft.clone();
         self.close_rewrite();
+        // `load_draft` starts a fresh history; keep the old one so one Ctrl+Z undoes the Replace.
+        let history = std::mem::take(&mut self.history);
+        let history_index = self.history_index;
         self.load_draft(
             draft.clone(),
             InputContent::new(draft.text().to_owned()),
             window,
             cx,
         );
+        if !history.is_empty() {
+            self.history = history;
+            self.history_index = history_index;
+            self.record(StepKind::Other, cx);
+        }
         self.mention_inputs.clear();
         self.schedule_draft_save(cx);
         self.focus(window, cx);
