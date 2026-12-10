@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use agents::AgentSettings;
+use agents::{AgentAction, AgentSettings};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::menu::DropdownMenu as _;
@@ -17,11 +17,18 @@ use crate::views::widgets::icon;
 pub const AGENT_ACTIONS_BUTTON_TAG: &str = "composer/actions/agents";
 const BUTTON_LABEL: &str = "Agent actions";
 
-/// Label and writer name of each action, in menu order.
-fn menu_names(settings: &AgentSettings) -> Vec<(String, String)> {
+/// The actions the composer offers. Ones that ask for extra instructions (Build this) need a
+/// dialog the composer does not have, so they stay in the message toolbar.
+fn menu_actions(settings: &AgentSettings) -> impl Iterator<Item = &AgentAction> {
     settings
         .actions
         .iter()
+        .filter(|action| !action.ask_extra_instructions)
+}
+
+/// Label and writer name of each action, in menu order.
+fn menu_names(settings: &AgentSettings) -> Vec<(String, String)> {
+    menu_actions(settings)
         .map(|action| {
             let writer = crate::agents::draft_action::draft_writer(settings, action)
                 .map(|profile| profile.name.clone())
@@ -40,13 +47,11 @@ impl Composer {
             return None;
         }
         let settings = crate::agents::runs_handle(cx)?.read(cx).settings().clone();
-        if settings.actions.is_empty() {
+        if menu_actions(&settings).next().is_none() {
             return None;
         }
         let composer = cx.entity().downgrade();
-        let entries: Vec<DelegateEntry> = settings
-            .actions
-            .iter()
+        let entries: Vec<DelegateEntry> = menu_actions(&settings)
             .zip(menu_names(&settings))
             .map(|(action, (label, agent_name))| {
                 let (composer, action_id) = (composer.clone(), action.id.clone());
@@ -105,6 +110,21 @@ mod tests {
             agent_id: agent_id.to_owned(),
             ..AgentAction::default()
         }
+    }
+
+    #[test]
+    fn the_menu_drops_actions_that_ask_for_extra_instructions() {
+        let settings = AgentSettings {
+            actions: vec![
+                AgentAction::answer_this("claude"),
+                AgentAction::build_this("claude"),
+            ],
+            ..AgentSettings::default()
+        };
+        assert_eq!(
+            menu_names(&settings),
+            [("Answer this".to_owned(), "Copilot".to_owned())]
+        );
     }
 
     #[test]
