@@ -14,7 +14,7 @@ use teams_core::{
     ComposeAction, ComposeAdjustment, Draft, MentionInput, OBJECT_MARK, TABLE_MARK, html_to_spans,
 };
 
-use super::{COMPOSER_BUTTON_SIZE, COMPOSER_ICON_SIZE, Composer};
+use super::{COMPOSER_BUTTON_SIZE, COMPOSER_ICON_SIZE, Composer, StepKind};
 use crate::active_locale::localized_input;
 use crate::i18n::{tr, tr_with};
 use crate::runtime;
@@ -368,6 +368,17 @@ impl Composer {
         .detach();
     }
 
+    #[cfg(test)]
+    pub(super) fn offer_for_test(&mut self, text: &str) {
+        self.rewrite.open = true;
+        self.rewrite.result = Some(RewriteResult {
+            label: "Test".to_owned(),
+            writer: COPILOT_NAME.to_owned(),
+            mentions: Vec::new(),
+            answer: RewriteAnswer::Ready(Draft::from_markdown(text)),
+        });
+    }
+
     pub(super) fn replace_with_rewrite(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(RewriteResult {
             answer: RewriteAnswer::Ready(draft),
@@ -379,6 +390,9 @@ impl Composer {
         };
         let mentions = mentions_in(&draft, mentions);
         self.close_rewrite();
+        // `load_draft` starts a fresh history; keep the old one so one Ctrl+Z undoes the Replace.
+        let history = std::mem::take(&mut self.history);
+        let history_index = self.history_index;
         self.mention_inputs.clear();
         let content = self.with_mention_tokens(
             InputContent::new(draft.text().to_owned()),
@@ -386,6 +400,11 @@ impl Composer {
             &mentions,
         );
         self.load_draft(draft, content, window, cx);
+        if !history.is_empty() {
+            self.history = history;
+            self.history_index = history_index;
+            self.record(StepKind::Other, cx);
+        }
         self.schedule_draft_save(cx);
         self.focus(window, cx);
         cx.notify();
