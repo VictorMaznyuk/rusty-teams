@@ -51,7 +51,10 @@ pub fn draft_prompt(
     } else {
         format!("My notes for the reply: {notes}")
     };
-    let prompt = build_prompt(action, &context, &extra, "", &action.agent_id);
+    let mut prompt = build_prompt(action, &context, &extra, "", &action.agent_id);
+    if !extra.is_empty() && !action.prompt_template.contains("{extra}") {
+        prompt = format!("{prompt}\n\n{extra}");
+    }
     Some(format!("{prompt}\n\n{NO_TOOLS_RULE}"))
 }
 
@@ -153,6 +156,22 @@ mod tests {
         );
         assert!(!prompt.contains("From: Me"), "{prompt}");
         assert!(prompt.ends_with(NO_TOOLS_RULE), "{prompt}");
+    }
+
+    #[test]
+    fn notes_are_kept_when_the_template_has_no_extra_placeholder() {
+        let prompt = draft_prompt(
+            &action_on("helper", "Translate {message}"),
+            "Project",
+            "19:chat",
+            "keep it short",
+            vec![message("Anna", "Ping", "m1")],
+        )
+        .unwrap();
+        assert_eq!(
+            prompt,
+            format!("Translate Ping\n\nMy notes for the reply: keep it short\n\n{NO_TOOLS_RULE}")
+        );
     }
 
     #[test]
