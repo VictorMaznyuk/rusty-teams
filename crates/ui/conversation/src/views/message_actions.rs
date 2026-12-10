@@ -438,7 +438,7 @@ fn more_button(menu: &MessageMenu, cx: &App) -> AnyElement {
         .into_any_element()
 }
 
-fn delegate_entries(
+pub(crate) fn delegate_entries(
     popup: PopupMenu,
     entries: &[DelegateEntry],
     manage_agents: Option<Action>,
