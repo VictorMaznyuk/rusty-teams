@@ -108,6 +108,25 @@ mod tests {
     }
 
     #[test]
+    fn a_command_agent_is_not_named_as_the_writer() {
+        let command = AgentProfile {
+            id: "cmd".to_owned(),
+            name: "Shell".to_owned(),
+            backend: AgentBackend::Command,
+            ..AgentProfile::default()
+        };
+        let settings = AgentSettings {
+            agents: vec![command],
+            actions: vec![action("One", "cmd")],
+            ..AgentSettings::default()
+        };
+        assert_eq!(
+            menu_names(&settings),
+            [("One".to_owned(), "Copilot".to_owned())]
+        );
+    }
+
+    #[test]
     fn the_menu_names_the_chat_agent_then_write_with_then_copilot() {
         let mut settings = AgentSettings {
             agents: vec![chat_profile("a", "Alpha"), chat_profile("w", "Writer")],
