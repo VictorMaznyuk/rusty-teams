@@ -588,7 +588,7 @@ fn remind_entries(
     popup
 }
 
-fn delegate_entries(
+pub(crate) fn delegate_entries(
     popup: PopupMenu,
     entries: &[DelegateEntry],
     manage_agents: Option<Action>,
