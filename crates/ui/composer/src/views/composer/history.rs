@@ -190,11 +190,28 @@ impl Composer {
                     cx,
                 );
             }
+            // A chip the target step does not have becomes plain text again (a redo of an answer
+            // that replaced it), so the input's chips are exactly the step's.
+            let stale: Vec<Range<usize>> = state
+                .tokens()
+                .iter()
+                .filter(|span| {
+                    !tokens.iter().any(|(range, token)| {
+                        *range == span.range() && token.id() == span.token().id()
+                    })
+                })
+                .map(|span| span.range())
+                .collect();
+            for range in stale {
+                if let Some(text) = state.value().get(range.clone()).map(str::to_owned) {
+                    state.apply_edits(&[(range, text)], window, cx);
+                }
+            }
             for (range, token) in tokens {
                 let present = state.tokens().iter().any(|span| span.range() == range);
                 // A chip outside the changed span still goes back when its words are in the text
                 // (an answer that began with the same name turned it into plain text).
-                let spelled = state.value().get(range.clone()) == Some(token.label().as_ref());
+                let spelled = state.value().get(range.clone()) == Some(token.text().as_ref());
                 if !present && ((range.start >= start && range.end <= new_end) || spelled) {
                     state
                         .replace_range_with_token(range, token, window, cx)
