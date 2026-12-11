@@ -906,12 +906,18 @@ mod keys {
         assert_eq!(typist.value(), text);
         assert_eq!(mention_tokens(&mut typist), before, "chip is back");
         assert_eq!(typist.outgoing().mentions.len(), 1);
+        typist.press("ctrl-y");
+        assert_eq!(typist.value(), "@Mara Lindqvist, a polished message.");
+        let after_redo = mention_tokens(&mut typist);
+        assert!(after_redo.is_empty(), "redo leaves chip: {after_redo:?}");
+        assert!(typist.outgoing().mentions.is_empty());
         typist.press("ctrl-z");
         assert_eq!(
             mention_tokens(&mut typist),
             before,
-            "chip survives a second undo"
+            "chip back after undo again"
         );
+        assert_eq!(typist.outgoing().mentions.len(), 1);
     }
 
     fn rewrite_state(typist: &mut Typist<'_>) -> (bool, Option<String>) {
