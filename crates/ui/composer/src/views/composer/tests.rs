@@ -927,6 +927,56 @@ mod keys {
         assert_eq!(typist.outgoing().mentions.len(), 1);
     }
 
+    fn mention_tokens(typist: &mut Typist<'_>) -> Vec<(std::ops::Range<usize>, String)> {
+        let composer = typist.composer.clone();
+        typist.cx.update(|cx| {
+            composer
+                .read(cx)
+                .input
+                .read(cx)
+                .tokens()
+                .iter()
+                .map(|span| (span.range(), span.token().label().to_string()))
+                .collect()
+        })
+    }
+
+    #[cfg_attr(target_os = "macos", ignore = "needs Ctrl bindings")]
+    #[gpui_kit::test]
+    fn undo_after_a_replace_brings_the_mention_chip_back(cx: &mut TestAppContext) {
+        let mut typist = typist(cx);
+        // The answer starts with the same words, so the undo's changed span misses the chip.
+        let composer = typist.composer.clone();
+        typist.act(|_, cx| {
+            composer.update(cx, |composer, _| {
+                composer.conversation_id = Some("19:chat".to_owned());
+            });
+        });
+        typist.type_text("@");
+        typist.act(|window, cx| composer.update(cx, |c, cx| c.accept_mention(window, cx)));
+        typist.type_text(" ok");
+        let before = mention_tokens(&mut typist);
+        assert_eq!(before.len(), 1, "picker inserts one chip: {before:?}");
+        let text = typist.value();
+        typist.act(|window, cx| {
+            composer.update(cx, |composer, cx| {
+                composer.offer_for_test("@Mara Lindqvist, a polished message.");
+                composer.replace_with_rewrite(window, cx);
+            });
+        });
+        assert!(mention_tokens(&mut typist).is_empty());
+        typist.press("ctrl-z");
+        assert_eq!(typist.value(), text);
+        assert_eq!(mention_tokens(&mut typist), before, "chip is back");
+        assert_eq!(typist.outgoing().mentions.len(), 1);
+        typist.press("ctrl-z");
+        assert_eq!(
+            mention_tokens(&mut typist),
+            before,
+            "chip survives a second undo"
+        );
+    }
+
     fn rewrite_state(typist: &mut Typist<'_>) -> (bool, Option<String>) {
         let composer = typist.composer.clone();
         typist.cx.update(|cx| composer.read(cx).state_for_test())
