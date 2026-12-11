@@ -188,7 +188,10 @@ impl Composer {
             }
             for (range, token) in tokens {
                 let present = state.tokens().iter().any(|span| span.range() == range);
-                if !present && range.start >= start && range.end <= new_end {
+                // A chip outside the changed span still goes back when its words are in the text
+                // (an answer that began with the same name turned it into plain text).
+                let spelled = state.value().get(range.clone()) == Some(token.label().as_ref());
+                if !present && ((range.start >= start && range.end <= new_end) || spelled) {
                     state
                         .replace_range_with_token(range, token, window, cx)
                         .ok();
