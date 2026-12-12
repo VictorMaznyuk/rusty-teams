@@ -134,6 +134,7 @@ settings:
     ringtones: "SONNERIES"
     server: "SERVEUR"
     teams_and_channels: "ÉQUIPES ET CANAUX"
+    custom_build: "VERSION PERSONNALISÉE"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -327,6 +328,7 @@ settings:
     ringtones: Sonneries
   about:
     build: "Build"
+    custom_build_intro: "Cette version contient des modifications absentes de la version officielle :"
   account:
     alert_banner: "Afficher dans la bannière"
     alert_feed: "Afficher dans Activité"
