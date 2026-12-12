@@ -252,6 +252,7 @@ sudo apt install clang mold sccache pkg-config libclang-dev libglib2.0-dev libfo
 | macOS `.app` for Intel Macs (Xcode CLT only) | `MACOS_TARGET=x86_64-apple-darwin scripts/build-macos.sh crates/app teams` |
 | Linux packages in `dist/release` (deb and rpm need [nfpm](https://nfpm.goreleaser.com)) | `packaging/linux/package.sh` |
 | Against Chrome on a debug port | `cargo run -p app -- --endpoint http://127.0.0.1:9222` |
+| Custom build (fork, distro package): list your changes in Settings > About, one `title \| https://link` per line (link optional, max 20), from the env var `TEAMS_BUILD_NOTES` or the file `packaging/build-notes.txt`. Official builds have neither and show nothing | `TEAMS_BUILD_NOTES=$'Links open in the app \| https://github.com/you/fork/pull/1' cargo build -p app` |
 
 </details>
 
