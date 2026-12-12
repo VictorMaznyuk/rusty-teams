@@ -215,6 +215,9 @@ fn main() {
     .then(|| store::account::process().move_legacy_folders());
     session::ensure_crypto_provider();
     app_base::version::set_build_version(VERSION_MARKER.trim_start_matches("teams-build:"));
+    app_base::version::set_build_notes(app_base::version::parse_build_notes(include_str!(
+        concat!(env!("OUT_DIR"), "/build_notes.txt")
+    )));
     if let Some(key) = option_env!("TEAMS_RELEASE_PUBLIC_KEY").filter(|key| !key.is_empty()) {
         if let Err(error) = app_base::release_signature::set_public_keys(key) {
             log::error!("release public key unusable, updates stay off: {error}");
