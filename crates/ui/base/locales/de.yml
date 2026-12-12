@@ -142,6 +142,7 @@ settings:
     ringtones: "KLINGELTÖNE"
     server: "SERVER"
     teams_and_channels: "TEAMS UND KANÄLE"
+    custom_build: "EIGENER BUILD"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -363,6 +364,7 @@ settings:
     ringtones: Klingeltöne
   about:
     build: "Build"
+    custom_build_intro: "Dieser Build enthält Änderungen, die nicht in der offiziellen Version sind:"
   account:
     alert_banner: "Im Banner anzeigen"
     alert_feed: "In Aktivität anzeigen"
