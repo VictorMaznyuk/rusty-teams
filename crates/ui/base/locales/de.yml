@@ -182,6 +182,7 @@ settings:
     captions: "UNTERTITEL UND TRANSKRIPTE"
     server: "SERVER"
     teams_and_channels: "TEAMS UND KANÄLE"
+    custom_build: "EIGENER BUILD"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -459,6 +460,7 @@ settings:
     identify_me_unavailable: "Diese Einstellung konnte nicht aus Ihrem Teams-Konto gelesen werden."
   about:
     build: "Build"
+    custom_build_intro: "Dieser Build enthält Änderungen, die nicht in der offiziellen Version sind:"
   account:
     alert_banner: "Im Banner anzeigen"
     alert_feed: "In Aktivität anzeigen"
