@@ -1,6 +1,7 @@
 use std::process::Command;
 
 fn main() {
+    write_build_notes();
     let git = |args: &[&str]| {
         Command::new("git")
             .args(args)
@@ -61,4 +62,28 @@ fn main() {
             .unwrap();
     }
     println!("cargo:rerun-if-changed=build.rs");
+}
+
+/// Custom builds (forks, distro packages) list their changes in `TEAMS_BUILD_NOTES` or, where the
+/// build environment cannot be changed, in `packaging/build-notes.txt`. The text goes to
+/// `$OUT_DIR/build_notes.txt`, empty when there is none.
+fn write_build_notes() {
+    println!("cargo:rerun-if-env-changed=TEAMS_BUILD_NOTES");
+    let manifest =
+        std::path::PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap_or_default());
+    let packaging = manifest.join("../../packaging");
+    let file = packaging.join("build-notes.txt");
+    // A missing path makes cargo rerun this script on every build, so watch the folder until the file exists.
+    if file.exists() {
+        println!("cargo:rerun-if-changed={}", file.display());
+    } else {
+        println!("cargo:rerun-if-changed={}", packaging.display());
+    }
+    let text = std::env::var("TEAMS_BUILD_NOTES")
+        .ok()
+        .filter(|text| !text.trim().is_empty())
+        .or_else(|| std::fs::read_to_string(&file).ok())
+        .unwrap_or_default();
+    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap_or_default());
+    std::fs::write(out.join("build_notes.txt"), text).expect("write build_notes.txt");
 }
