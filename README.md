@@ -265,6 +265,7 @@ Building a macOS `.app` requires the Xcode Command Line Tools and [rustup](https
 | Linux packages in `dist/release` (deb and rpm need [nfpm](https://nfpm.goreleaser.com)) | `packaging/linux/package.sh` |
 | Against Chrome on a debug port | `cargo run -p app -- --endpoint http://127.0.0.1:9222` |
 | Sign-in Chrome with its debug port, for `scripts/*.mjs` (any program on the computer can then drive the session) | `TEAMS_DEBUG_PORT=1 cargo run -p app` |
+| Custom build (fork, distro package): list your changes in Settings > About, one `title \| https://link` per line (link optional, max 20), from the env var `TEAMS_BUILD_NOTES` or the file `packaging/build-notes.txt`. Official builds have neither and show nothing | `TEAMS_BUILD_NOTES=$'Links open in the app \| https://github.com/you/fork/pull/1' cargo build -p app` |
 
 </details>
 
