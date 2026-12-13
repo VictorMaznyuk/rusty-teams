@@ -1,0 +1,3 @@
+# Patch branches on top of upstream main, one topic per line, applied in this order.
+# A branch whose pull request upstream has merged is dropped from this list by the sync.
+feat/open-message-link
