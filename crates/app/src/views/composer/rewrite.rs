@@ -76,7 +76,7 @@ struct RewriteJob {
     allow_empty: bool,
 }
 
-const ACTION_GONE: &str = "This action no longer exists.";
+const ACTION_GONE: &str = "composer.rewrite.action_gone";
 
 enum RewriteAnswer {
     Waiting,
@@ -201,7 +201,12 @@ impl Composer {
             .iter()
             .find(|action| action.id == action_id)
         else {
-            self.show_refusal("Agent action", COPILOT_NAME, ACTION_GONE, cx);
+            self.show_refusal(
+                &tr("composer.rewrite.agent_action"),
+                COPILOT_NAME,
+                &tr(ACTION_GONE),
+                cx,
+            );
             return;
         };
         let draft = self.current_draft(cx).plain_text();
@@ -718,7 +723,7 @@ fn agent_job(
 ) -> Result<RewriteJob, String> {
     let prompt =
         crate::agents::draft_action::draft_prompt(action, chat, conversation_id, draft, thread)
-            .ok_or_else(|| crate::agents::draft_action::NO_MESSAGE.to_owned())?;
+            .ok_or_else(|| tr("composer.rewrite.no_message"))?;
     Ok(RewriteJob {
         label: action.label.clone(),
         writer: crate::agents::draft_action::draft_writer(settings, action).cloned(),
