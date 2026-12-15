@@ -10,12 +10,13 @@ use gpui_kit::*;
 
 use super::rewrite::COPILOT_NAME;
 use super::{COMPOSER_BUTTON_SIZE, COMPOSER_ICON_SIZE, Composer};
+use crate::i18n::tr;
 use crate::theme;
 use crate::views::message_actions::{Action, DelegateEntry, delegate_entries};
 use crate::views::widgets::icon;
 
 pub const AGENT_ACTIONS_BUTTON_TAG: &str = "composer/actions/agents";
-const BUTTON_LABEL: &str = "Agent actions";
+const BUTTON_LABEL: &str = "composer.rewrite.agent_actions";
 
 /// The actions the composer offers. Ones that ask for extra instructions (Build this) need a
 /// dialog the composer does not have, so they stay in the message toolbar.
@@ -86,7 +87,7 @@ impl Composer {
                         .child(icon(IconName::Bot, COMPOSER_ICON_SIZE, theme::text_muted()))
                         .ghost()
                         .size(px(COMPOSER_BUTTON_SIZE))
-                        .tooltip(BUTTON_LABEL)
+                        .tooltip(tr(BUTTON_LABEL))
                         .dropdown_menu_with_anchor(Anchor::BottomRight, move |popup, _, _| {
                             delegate_entries(popup, &entries, Some(manage.clone()))
                         }),
