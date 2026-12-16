@@ -13,8 +13,9 @@ ln -sf "$LOG" "$STATE/latest.log"
 export GIT_AUTHOR_NAME=fork-sync GIT_AUTHOR_EMAIL=fork-sync@users.noreply.github.com
 export GIT_COMMITTER_NAME=fork-sync GIT_COMMITTER_EMAIL=fork-sync@users.noreply.github.com
 {
+  # This checkout is only for the build: a build that touched tracked files (Cargo.lock) is reset (-f).
   # Run a copy: desktop-build.sh checks out another commit of this checkout while it runs.
-  cd "$DIR" && git fetch -q origin && git checkout -q --detach origin/local &&
+  cd "$DIR" && git fetch -q origin && git checkout -q -f --detach origin/local &&
     cp .fork/desktop-build.sh "$STATE/desktop-build.sh" && bash "$STATE/desktop-build.sh"
 } >>"$LOG" 2>&1
 rc=$?

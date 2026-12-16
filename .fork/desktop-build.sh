@@ -57,7 +57,7 @@ if [[ -z "${FORCE:-}" ]] && gh release list -R "$REPO" --limit 30 --json tagName
   exit 0
 fi
 
-git checkout -q --detach "$sha" || report "desktop build could not check out $short" "git checkout $sha failed"
+git checkout -q -f --detach "$sha" || report "desktop build could not check out $short" "git checkout $sha failed"
 
 say "cargo test"
 if ! cargo test >"$STATE/test.log" 2>&1; then
