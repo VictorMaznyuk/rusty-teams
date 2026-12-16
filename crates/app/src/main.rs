@@ -238,6 +238,8 @@ fn main() {
     #[cfg(target_os = "linux")]
     calling::vaapi_probe::install_subprocess_probe();
     app_base::version::set_build_version(VERSION_MARKER.trim_start_matches("teams-build:"));
+    app_base::version::set_build_name(env!("TEAMS_CUSTOM_BUILD_NAME"));
+    app_base::version::set_build_date(env!("TEAMS_BUILD_DATE"));
     app_base::version::set_build_notes(app_base::version::parse_build_notes(include_str!(
         concat!(env!("OUT_DIR"), "/build_notes.txt")
     )));

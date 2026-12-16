@@ -76,11 +76,21 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
 }
 
-/// Custom builds (forks, distro packages) list their changes in `TEAMS_BUILD_NOTES` or, where the
+/// Custom builds (forks, distro packages) name themselves in `TEAMS_BUILD_NAME` and list their changes in
+/// `TEAMS_BUILD_NOTES` or, where the
 /// build environment cannot be changed, in `packaging/build-notes.txt`. The text goes to
 /// `$OUT_DIR/build_notes.txt`, empty when there is none.
 fn write_build_notes() {
     println!("cargo:rerun-if-env-changed=TEAMS_BUILD_NOTES");
+    // The custom build's own name (a fork's release tag, a distro package version) and when it was built,
+    // both shown with its changes. The date is taken when this script runs: on a new commit or a new name.
+    println!("cargo:rerun-if-env-changed=TEAMS_BUILD_NAME");
+    let name = std::env::var("TEAMS_BUILD_NAME").unwrap_or_default();
+    println!("cargo:rustc-env=TEAMS_CUSTOM_BUILD_NAME={}", name.trim());
+    println!(
+        "cargo:rustc-env=TEAMS_BUILD_DATE={}",
+        chrono::Utc::now().format("%Y-%m-%d %H:%M UTC")
+    );
     let manifest =
         std::path::PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap_or_default());
     let packaging = manifest.join("../../packaging");

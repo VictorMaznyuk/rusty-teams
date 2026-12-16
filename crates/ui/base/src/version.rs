@@ -84,6 +84,28 @@ pub fn build_notes() -> &'static [BuildNote] {
     BUILD_NOTES.get().map_or(&[], Vec::as_slice)
 }
 
+static BUILD_NAME: OnceLock<&'static str> = OnceLock::new();
+
+/// The custom build's own name, from `TEAMS_BUILD_NAME` (empty in official builds).
+pub fn set_build_name(name: &'static str) {
+    let _ = BUILD_NAME.set(name);
+}
+
+pub fn build_name() -> Option<&'static str> {
+    BUILD_NAME.get().copied().filter(|name| !name.is_empty())
+}
+
+static BUILD_DATE: OnceLock<&'static str> = OnceLock::new();
+
+/// When this binary was built, `YYYY-MM-DD HH:MM UTC`.
+pub fn set_build_date(date: &'static str) {
+    let _ = BUILD_DATE.set(date);
+}
+
+pub fn build_date() -> Option<&'static str> {
+    BUILD_DATE.get().copied().filter(|date| !date.is_empty())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
