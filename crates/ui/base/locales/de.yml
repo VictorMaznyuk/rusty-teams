@@ -364,7 +364,9 @@ settings:
     ringtones: Klingeltöne
   about:
     build: "Build"
+    built: "Erstellt"
     custom_build_intro: "Dieser Build enthält Änderungen, die nicht in der offiziellen Version sind:"
+    custom_build_name: "Eigener Build"
   account:
     alert_banner: "Im Banner anzeigen"
     alert_feed: "In Aktivität anzeigen"

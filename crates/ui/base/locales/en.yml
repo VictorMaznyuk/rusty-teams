@@ -364,7 +364,9 @@ settings:
     ringtones: Ringtones
   about:
     build: "Build"
+    built: "Built"
     custom_build_intro: "This build includes changes that are not in the official release:"
+    custom_build_name: "Custom build"
   account:
     alert_banner: "Show in banner"
     alert_feed: "Show in Activity"
