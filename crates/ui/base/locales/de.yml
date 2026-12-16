@@ -460,7 +460,9 @@ settings:
     identify_me_unavailable: "Diese Einstellung konnte nicht aus Ihrem Teams-Konto gelesen werden."
   about:
     build: "Build"
+    built: "Erstellt"
     custom_build_intro: "Dieser Build enthält Änderungen, die nicht in der offiziellen Version sind:"
+    custom_build_name: "Eigener Build"
   account:
     alert_banner: "Im Banner anzeigen"
     alert_feed: "In Aktivität anzeigen"
