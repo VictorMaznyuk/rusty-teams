@@ -470,7 +470,9 @@ settings:
     identify_me_unavailable: "Impossible de lire ce paramètre depuis votre compte Teams."
   about:
     build: "Version de compilation"
+    built: "Compilée le"
     custom_build_intro: "Cette version contient des modifications absentes de la version officielle :"
+    custom_build_name: "Version personnalisée"
   account:
     alert_banner: "Afficher dans la bannière"
     alert_feed: "Afficher dans Activité"
