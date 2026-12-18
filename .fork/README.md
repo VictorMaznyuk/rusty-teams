@@ -35,7 +35,8 @@
 | Файл | Що робить |
 |---|---|
 | `install-jobs.ps1` | розгортає все нижче одним запуском: копіює файли в `%LOCALAPPDATA%\RustyTeamsLinks`, реєструє обидва завдання й обробник `msteams:` |
-| `update-rusty-teams.ps1` | ставить останній реліз форку (SHA-256, ярлики, `config.json`), сповіщення |
+| `update-rusty-teams.ps1` | тихо запускає інсталятор останнього релізу (SHA-256), переводить `config.json`, ярлики й значок `msteams` на постійний файл, сповіщення |
+| `installer.nsi` | інсталятор `rusty-teams-local-<sha>-setup.exe` (NSIS, збирає `desktop-build.sh`): щоразу той самий файл `%LOCALAPPDATA%\Programs\Rusty Teams\rusty-teams.exe`, тож посилання, ярлики й закріплення не губляться |
 | `register-update-task.ps1` | завдання «Rusty Teams update»: щодня о 08:00 і при вході в Windows |
 | `register-build-task.ps1` | завдання «Rusty Teams build»: щодня о 05:30 збірка у WSL |
 | `open-teams-link.vbs`, `open-teams-link.ps1` | обробник посилань Teams: відкриває чат, повідомлення чи зустріч у Rusty Teams |

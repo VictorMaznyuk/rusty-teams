@@ -3,7 +3,9 @@
 #   1. rebuilds `local` = upstream main + .fork/patches (.fork/rebuild-local.sh, pushes main and local);
 #   2. runs `cargo test` on it;
 #   3. builds teams.exe for Windows (scripts/build-windows.sh);
-#   4. publishes it as the fork release local-<date>-<sha>, with its SHA-256; keeps the newest $KEEP.
+#   4. wraps it in an installer (.fork/windows/installer.nsi, NSIS): it always installs to the same file,
+#      %LOCALAPPDATA%\Programs\Rusty Teams\rusty-teams.exe;
+#   5. publishes both as the fork release local-<date>-<sha>, each with its SHA-256; keeps the newest $KEEP.
 # A failed step opens (or comments on) the fork issue "local sync: …"; update-rusty-teams.ps1 on Windows
 # shows it as a notification. A good build closes those issues.
 #
@@ -16,7 +18,8 @@ REPO=${REPO:-VictorMaznyuk/rusty-teams}
 KEEP=${KEEP:-7}
 STATE=${XDG_STATE_HOME:-$HOME/.local/state}/rusty-teams-desktop-build
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$PWD/target}
-export PATH="$HOME/.cargo/bin:$PATH:/opt/llvm-21/bin"
+# The Windows task starts this through wsl.exe without a login shell: ~/.local/bin (gh) is not on PATH.
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:/opt/llvm-21/bin"
 export GH_TOKEN=${GH_TOKEN:-$(gh auth token)}
 mkdir -p "$STATE"
 LOG=${LOG:-$STATE/latest.log}
@@ -88,18 +91,36 @@ fi
 exe=$CARGO_TARGET_DIR/x86_64-pc-windows-msvc/release/teams.exe
 [[ -f "$exe" ]] || report "Windows build fails on local $short" "no $exe after the build"
 
+# NSIS without root: unpacked from Ubuntu's packages into ~/.local/opt/nsis on first use.
+NSIS=$HOME/.local/opt/nsis
+if [[ ! -x "$NSIS/usr/bin/makensis" ]]; then
+  debs=$(mktemp -d)
+  (cd "$debs" && apt-get download nsis nsis-common >/dev/null 2>&1) &&
+    for deb in "$debs"/*.deb; do dpkg -x "$deb" "$NSIS"; done
+  rm -rf "$debs"
+fi
 dist=$(mktemp -d)
 asset="rusty-teams-local-$short-windows-amd64.exe"
+setup="rusty-teams-local-$short-setup.exe"
 cp "$exe" "$dist/$asset"
-(cd "$dist" && sha256sum "$asset" >"$asset.sha256")
+say "installer"
+NSISDIR=$NSIS/usr/share/nsis "$NSIS/usr/bin/makensis" -V2 -DVERSION="$tag" -DEXE="$exe" \
+  -DICON="$PWD/crates/app/assets/icon/teams-fast.ico" -DOUTFILE="$dist/$setup" .fork/windows/installer.nsi \
+  >"$STATE/installer.log" 2>&1 || report "installer fails on local $short" "makensis failed on $sha:
+
+\`\`\`
+$(tail -20 "$STATE/installer.log")
+\`\`\`"
+(cd "$dist" && sha256sum "$asset" >"$asset.sha256" && sha256sum "$setup" >"$setup.sha256")
 notes="local = upstream main + the patch branches below, built from $sha on the owner's desktop.
 
 $(grep -v '^#' .fork/patches)
 
-Install with update-rusty-teams.ps1. The tag has no v prefix, so the app's updater stays off."
+Install: run $setup (per user, no admin rights), or let update-rusty-teams.ps1 do it. It always installs to
+%LOCALAPPDATA%\\Programs\\Rusty Teams\\rusty-teams.exe. The tag has no v prefix, so the app's updater stays off."
 gh release delete "$tag" -R "$REPO" --yes --cleanup-tag >/dev/null 2>&1 || true
 gh release create "$tag" -R "$REPO" --target "$sha" --title "$tag" --notes "$notes" --latest \
-  "$dist/$asset" "$dist/$asset.sha256" >/dev/null || report "desktop build could not publish $tag" "gh release create $tag failed"
+  "$dist/$setup" "$dist/$setup.sha256" "$dist/$asset" "$dist/$asset.sha256" >/dev/null || report "desktop build could not publish $tag" "gh release create $tag failed"
 rm -rf "$dist"
 say "published $tag"
 

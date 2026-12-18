@@ -3,10 +3,12 @@
   Ставить останню збірку форку VictorMaznyuk/rusty-teams (гілка local = апстрім + латки), MD-539.
 
 .DESCRIPTION
-  Бере останній реліз форку (тег local-<дата>-<sha>), звіряє SHA-256 з даними релізу, кладе .exe у
-  C:\Users\Public поряд зі старими, перемикає ExePath у config.json обробника посилань і обидва ярлики.
-  Запущений Rusty Teams не зупиняє: нова збірка стартує з наступного запуску. Стара лишається для відкату
-  (ExePath у config.json), зберігаються три останні.
+  Бере останній реліз форку (тег local-<дата>-<sha>), звіряє SHA-256 інсталятора з даними релізу і тихо
+  запускає його (/S). Інсталятор (.fork/windows/installer.nsi) щоразу кладе застосунок в один і той самий
+  файл, %LOCALAPPDATA%\Programs\Rusty Teams\rusty-teams.exe, тож обробник посилань, ярлики, закріплення
+  на панелі задач і налаштування Windows для програми не губляться між збірками. Скрипт один раз переводить
+  на цей файл ExePath у config.json, ярлики й значок msteams і прибирає старі збірки з C:\Users\Public.
+  Запущений Rusty Teams не зупиняє: нова збірка стартує з наступного запуску.
   Кожен результат іде в update.log і, крім «уже стоїть остання», у сповіщення Windows:
     - встановлено нову збірку (і чи треба перезапустити Rusty Teams);
     - щоденна збірка не вдалася: у форку відкрите issue «local sync: …» (одразу, з посиланням);
@@ -25,7 +27,9 @@ $Root    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Config  = Join-Path $Root 'config.json'
 $Log     = Join-Path $Root 'update.log'
 $Repo    = 'VictorMaznyuk/rusty-teams'
-$Dir     = 'C:\Users\Public'
+$Dir     = Join-Path $env:LOCALAPPDATA 'Programs\Rusty Teams'
+$Exe     = Join-Path $Dir 'rusty-teams.exe'
+$OldDir  = 'C:\Users\Public'   # збірки до інсталятора: по файлу на версію
 $Headers = @{ 'User-Agent' = 'rusty-teams-local-updater'; 'Accept' = 'application/vnd.github+json' }
 
 function Write-Log([string]$Message) {
@@ -68,56 +72,71 @@ try {
         Show-Toast 'Rusty Teams: збірка не оновлюється' "Останній реліз $($release.tag_name) — $age дн. тому. $why"
     }
 
-    $asset = $release.assets | Where-Object { $_.name -like 'rusty-teams-local-*-windows-amd64.exe' } | Select-Object -First 1
-    if (-not $asset) { throw "У релізі $($release.tag_name) немає Windows-збірки" }
-    $dest = Join-Path $Dir $asset.name
+    $asset = $release.assets | Where-Object { $_.name -like 'rusty-teams-local-*-setup.exe' } | Select-Object -First 1
+    if (-not $asset) { throw "У релізі $($release.tag_name) немає інсталятора Windows" }
     $cfg = Get-Content $Config -Raw -Encoding UTF8 | ConvertFrom-Json
+    $versionFile = Join-Path $Dir 'version.txt'
+    $installed = if (Test-Path $versionFile) { (Get-Content $versionFile -Raw).Trim() } else { '' }
 
-    if (-not $Force -and $cfg.ExePath -ieq $dest -and (Test-Path $dest)) {
+    if (-not $Force -and $installed -eq $release.tag_name -and $cfg.ExePath -ieq $Exe -and (Test-Path $Exe)) {
         Write-Log "Уже стоїть остання збірка: $($release.tag_name)"
         exit 0
     }
 
-    $want = ([string]$asset.digest) -replace '^sha256:', ''
-    if (-not $want) {
-        $sumAsset = $release.assets | Where-Object { $_.name -eq "$($asset.name).sha256" } | Select-Object -First 1
-        if (-not $sumAsset) { throw "Немає SHA-256 для $($asset.name)" }
-        $want = ((Invoke-WebRequest $sumAsset.browser_download_url -Headers $Headers -UseBasicParsing).Content -split '\s+')[0]
+    if ($installed -ne $release.tag_name -or $Force -or -not (Test-Path $Exe)) {
+        $want = ([string]$asset.digest) -replace '^sha256:', ''
+        if (-not $want) {
+            $sumAsset = $release.assets | Where-Object { $_.name -eq "$($asset.name).sha256" } | Select-Object -First 1
+            if (-not $sumAsset) { throw "Немає SHA-256 для $($asset.name)" }
+            $want = ((Invoke-WebRequest $sumAsset.browser_download_url -Headers $Headers -UseBasicParsing).Content -split '\s+')[0]
+        }
+        $setup = Join-Path $env:TEMP $asset.name
+        Invoke-WebRequest $asset.browser_download_url -Headers $Headers -OutFile $setup -UseBasicParsing
+        $got = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+        if ($got -ne $want.ToLower()) {
+            Remove-Item $setup -Force
+            throw "SHA-256 не збігається: очікувано $want, отримано $got"
+        }
+        $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+        Remove-Item $setup -Force -ErrorAction SilentlyContinue
+        $installed = if (Test-Path $versionFile) { (Get-Content $versionFile -Raw).Trim() } else { '' }
+        if ($p.ExitCode -ne 0 -or $installed -ne $release.tag_name) {
+            throw "Інсталятор $($asset.name) завершився з кодом $($p.ExitCode), встановлено: '$installed'"
+        }
     }
-    $tmp = "$dest.download"
-    Invoke-WebRequest $asset.browser_download_url -Headers $Headers -OutFile $tmp -UseBasicParsing
-    $got = (Get-FileHash $tmp -Algorithm SHA256).Hash.ToLower()
-    if ($got -ne $want.ToLower()) {
-        Remove-Item $tmp -Force
-        throw "SHA-256 не збігається: очікувано $want, отримано $got"
-    }
-    Move-Item -Force $tmp $dest
 
-    New-Item -ItemType Directory -Force (Join-Path $Root 'backup') | Out-Null
-    Copy-Item $Config (Join-Path $Root "backup\config.json.bak-$(Get-Date -Format 'yyyyMMddHHmmss')")
-    $cfg.ExePath = $dest
-    if (-not ($cfg.PSObject.Properties.Name -contains 'OpenLink')) { $cfg | Add-Member OpenLink $true } else { $cfg.OpenLink = $true }
-    [IO.File]::WriteAllText($Config, ($cfg | ConvertTo-Json), (New-Object Text.UTF8Encoding $true))
+    # Один раз (і щоразу, як щось збилося): config.json, ярлики й значок msteams — на постійний файл.
+    if ($cfg.ExePath -ine $Exe) {
+        New-Item -ItemType Directory -Force (Join-Path $Root 'backup') | Out-Null
+        Copy-Item $Config (Join-Path $Root "backup\config.json.bak-$(Get-Date -Format 'yyyyMMddHHmmss')")
+        $cfg.ExePath = $Exe
+        if (-not ($cfg.PSObject.Properties.Name -contains 'OpenLink')) { $cfg | Add-Member OpenLink $true } else { $cfg.OpenLink = $true }
+        [IO.File]::WriteAllText($Config, ($cfg | ConvertTo-Json), (New-Object Text.UTF8Encoding $true))
+        Write-Log "ExePath у config.json: $Exe"
+    }
+    $icon = 'HKCU:\Software\Classes\msteams\DefaultIcon'
+    if (Test-Path $icon) { Set-Item $icon -Value "`"$Exe`",0" }
 
     $shell = New-Object -ComObject WScript.Shell
     $desktop = [Environment]::GetFolderPath('Desktop')
-    foreach ($p in @("$desktop\rusty-teams.lnk", "$env:USERPROFILE\Desktop\rusty-teams.lnk",
-                     "$env:APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\rusty-teams.lnk") | Select-Object -Unique) {
-        if (Test-Path $p) {
-            $l = $shell.CreateShortcut($p); $l.TargetPath = $dest; $l.WorkingDirectory = $Dir; $l.IconLocation = "$dest,0"; $l.Save()
+    foreach ($lnk in @("$desktop\rusty-teams.lnk", "$env:USERPROFILE\Desktop\rusty-teams.lnk",
+                       "$env:APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\rusty-teams.lnk") | Select-Object -Unique) {
+        if (Test-Path $lnk) {
+            $l = $shell.CreateShortcut($lnk)
+            if ($l.TargetPath -ine $Exe) { $l.TargetPath = $Exe; $l.WorkingDirectory = $Dir; $l.IconLocation = "$Exe,0"; $l.Save() }
         }
     }
 
     $running = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -like 'rusty-teams*' } | ForEach-Object { $_.Path })
-    Get-ChildItem $Dir -Filter 'rusty-teams-local-*-windows-amd64.exe' | Sort-Object LastWriteTime -Descending |
-        Select-Object -Skip 3 | Where-Object { $running -notcontains $_.FullName -and $_.FullName -ine $dest } |
+    Get-ChildItem $OldDir -Filter 'rusty-teams-local-*-windows-amd64.exe' -ErrorAction SilentlyContinue |
+        Where-Object { $running -notcontains $_.FullName } |
         ForEach-Object { Remove-Item $_.FullName -Force; Write-Log "прибрано стару збірку $($_.Name)" }
 
     if ($running.Count) {
-        Write-Log "Встановлено $($release.tag_name): $dest (SHA-256 збігся). Rusty Teams зараз запущено — нова збірка стартує після перезапуску."
+        Write-Log "Встановлено $($release.tag_name): $Exe (SHA-256 збігся). Rusty Teams зараз запущено — нова збірка стартує після перезапуску."
         Show-Toast "Rusty Teams оновлено: $($release.tag_name)" 'Закрийте Rusty Teams (і в треї) та відкрийте знову, щоб увімкнути нову збірку.'
     } else {
-        Write-Log "Встановлено $($release.tag_name): $dest (SHA-256 збігся)."
+        Write-Log "Встановлено $($release.tag_name): $Exe (SHA-256 збігся)."
         Show-Toast "Rusty Teams оновлено: $($release.tag_name)" 'Нова збірка запуститься з ярлика.'
     }
 } catch {
