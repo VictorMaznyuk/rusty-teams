@@ -144,6 +144,9 @@ fn copy_link(url: &str, cx: &mut App) {
 }
 
 fn open_link(url: &str, cx: &mut App) {
+    if state::open_teams_link_in_app(url, cx) {
+        return;
+    }
     if let Some(handle) = cx.try_global::<crate::app_state::AppHandle>() {
         let text = opening_link_text(url);
         let browser = crate::external_browser::load(&handle.0.read(cx).store);
@@ -490,6 +493,7 @@ impl AppShell {
                     } => {
                         if !this.open_message(conversation_id, message_id, cx)
                             && let Some(link) = link
+                            && !state::open_teams_link_in_app(link, cx)
                         {
                             app_base::open_link::open_url(cx, link);
                         }
@@ -1056,8 +1060,9 @@ impl AppShell {
         };
         if let Some(selection) = selection {
             self.open_target = None;
+            // The app's own start target: a link carried into this start keeps waiting.
             self.state
-                .update(cx, |state, cx| state.select(selection, cx));
+                .update(cx, |state, cx| state.show_selection(selection, cx));
         }
     }
 

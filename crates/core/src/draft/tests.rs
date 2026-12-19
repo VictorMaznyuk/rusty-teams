@@ -1717,3 +1717,18 @@ fn indenting_or_restyling_a_long_selected_list_takes_linear_time() {
     assert!(draft.text().starts_with("1. a\n2. a\n3. a\n"));
     assert!(draft.text().ends_with(&format!("\n{count}. a")));
 }
+
+#[test]
+fn plain_text_appended_goes_on_its_own_line_and_keeps_the_draft() {
+    let mut draft = Draft::from_markdown("**bold**\n- item");
+    let before = draft.slice(0..draft.text().len());
+    let end = draft.append_plain("2*3 [a](b)\n# c");
+    assert_eq!(draft.text(), "bold\n• item\n2*3 [a](b)\n# c");
+    assert_eq!(end, draft.text().len());
+    let lines = draft.slice(0..draft.text().len());
+    assert_eq!(lines[..2], before[..]);
+    for line in &lines[2..] {
+        assert_eq!(line.kind, LineKind::Text);
+        assert!(line.marks.is_empty(), "{line:?}");
+    }
+}
