@@ -3774,7 +3774,7 @@ mod tests {
         let app = cx.update(|cx| cx.new(|_| AppState::new(store.clone(), Mode::default())));
         cx.update(|cx| {
             app.update(cx, |state, cx| {
-                state.open_message_link("msteams:/l/message/19%3Aa%40thread.v2/1791368000000", cx);
+                state.open_teams_link("msteams:/l/message/19%3Aa%40thread.v2/1791368000000", cx);
                 assert!(state.pending_link.is_some());
                 state.last_sync = Some(chrono::Utc::now());
                 state.open_pending_link(cx);
