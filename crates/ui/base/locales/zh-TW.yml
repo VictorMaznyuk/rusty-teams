@@ -138,6 +138,7 @@ settings:
     ringtones: "鈴聲"
     server: "伺服器"
     teams_and_channels: "團隊與頻道"
+    custom_build: "自訂組建"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -359,6 +360,9 @@ settings:
     ringtones: 鈴聲
   about:
     build: "建置版本"
+    built: "建置時間"
+    custom_build_intro: "此組建包含官方版本中沒有的變更："
+    custom_build_name: "自訂組建"
   account:
     alert_banner: "在橫幅中顯示"
     alert_feed: "在最新動態中顯示"

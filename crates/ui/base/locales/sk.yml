@@ -138,6 +138,7 @@ settings:
     ringtones: "VYZVÁŇACIE TÓNY"
     server: "SERVER"
     teams_and_channels: "TÍMY A KANÁLY"
+    custom_build: "VLASTNÉ ZOSTAVENIE"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -359,6 +360,9 @@ settings:
     ringtones: Vyzváňacie tóny
   about:
     build: "Zostavenie"
+    built: "Zostavené"
+    custom_build_intro: "Toto zostavenie obsahuje zmeny, ktoré nie sú v oficiálnom vydaní:"
+    custom_build_name: "Vlastné zostavenie"
   account:
     alert_banner: "Zobraziť v banneri"
     alert_feed: "Zobraziť v časti Aktivita"

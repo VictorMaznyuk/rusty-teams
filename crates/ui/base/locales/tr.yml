@@ -138,6 +138,7 @@ settings:
     ringtones: ZİL SESLERİ
     server: SUNUCU
     teams_and_channels: EKİPLER VE KANALLAR
+    custom_build: "ÖZEL DERLEME"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -359,6 +360,9 @@ settings:
     ringtones: Zil sesleri
   about:
     build: Derleme
+    built: "Derlendi"
+    custom_build_intro: "Bu derleme, resmi sürümde olmayan değişiklikler içeriyor:"
+    custom_build_name: "Özel derleme"
   account:
     alert_banner: Başlıkta göster
     alert_feed: Etkinlik'te göster
