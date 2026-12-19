@@ -142,6 +142,7 @@ settings:
     ringtones: SUONERIE
     server: SERVER
     teams_and_channels: TEAM E CANALI
+    custom_build: "BUILD PERSONALIZZATA"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -363,6 +364,9 @@ settings:
     ringtones: Suonerie
   about:
     build: Build
+    built: "Compilata"
+    custom_build_intro: "Questa build include modifiche che non sono nella versione ufficiale:"
+    custom_build_name: "Build personalizzata"
   account:
     alert_banner: Mostra nel banner
     alert_feed: Mostra in Attività

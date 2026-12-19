@@ -142,6 +142,7 @@ settings:
     ringtones: "铃声"
     server: "服务器"
     teams_and_channels: "团队和频道"
+    custom_build: "自定义版本"
   calendar:
     section_google: Google
     section_caldav: CalDAV
@@ -363,6 +364,9 @@ settings:
     ringtones: 铃声
   about:
     build: "内部版本"
+    built: "构建时间"
+    custom_build_intro: "此版本包含官方发布版中没有的更改："
+    custom_build_name: "自定义版本"
   account:
     alert_banner: "在横幅中显示"
     alert_feed: "在“活动”中显示"
