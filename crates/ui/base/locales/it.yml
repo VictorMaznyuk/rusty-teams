@@ -1897,6 +1897,10 @@ composer:
     adjust_enthusiastic: Entusiasta
     adjust_longer: Più lungo
     adjust_professional: Professionale
+    action_gone: "Questa azione non esiste più."
+    agent_action: "Azione dell'agente"
+    agent_actions: "Azioni dell'agente"
+    no_message: "In questa chat non c'è nessun messaggio su cui lavorare."
     button: Scrivi con Copilot
     custom: Personalizzato
     custom_placeholder: "Descrivi come modificarlo, ad es. rendi il tono più amichevole"
