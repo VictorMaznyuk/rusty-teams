@@ -182,6 +182,7 @@ settings:
     captions: "ALTYAZILAR VE DÖKÜMLER"
     server: SUNUCU
     teams_and_channels: EKİPLER VE KANALLAR
+    custom_build: "ÖZEL DERLEME"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -459,6 +460,9 @@ settings:
     identify_me_unavailable: "Bu ayar Teams hesabınızdan okunamadı."
   about:
     build: Derleme
+    built: "Derlendi"
+    custom_build_intro: "Bu derleme, resmi sürümde olmayan değişiklikler içeriyor:"
+    custom_build_name: "Özel derleme"
   account:
     alert_banner: Başlıkta göster
     alert_feed: Etkinlik'te göster

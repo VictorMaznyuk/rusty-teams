@@ -182,6 +182,7 @@ settings:
     captions: "СУБТИТРИ ТА СТЕНОГРАМИ"
     server: "СЕРВЕР"
     teams_and_channels: "КОМАНДИ Й КАНАЛИ"
+    custom_build: "ВЛАСНА ЗБІРКА"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -459,6 +460,9 @@ settings:
     identify_me_unavailable: "Не вдалося прочитати це налаштування з вашого облікового запису Teams."
   about:
     build: "Збірка"
+    built: "Зібрано"
+    custom_build_intro: "Ця збірка містить зміни, яких немає в офіційному випуску:"
+    custom_build_name: "Власна збірка"
   account:
     alert_banner: "Показувати в банері"
     alert_feed: "Показувати в «Діях»"

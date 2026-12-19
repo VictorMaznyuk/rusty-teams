@@ -182,6 +182,7 @@ settings:
     captions: "NAPISY I TRANSKRYPCJE"
     server: "SERWER"
     teams_and_channels: "ZESPOŁY I KANAŁY"
+    custom_build: "WŁASNA KOMPILACJA"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -459,6 +460,9 @@ settings:
     identify_me_unavailable: "Nie udało się odczytać tego ustawienia z Twojego konta Teams."
   about:
     build: "Kompilacja"
+    built: "Zbudowano"
+    custom_build_intro: "Ta kompilacja zawiera zmiany, których nie ma w oficjalnym wydaniu:"
+    custom_build_name: "Własna kompilacja"
   account:
     alert_banner: "Pokaż na banerze"
     alert_feed: "Pokaż w Aktywności"
