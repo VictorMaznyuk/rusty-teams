@@ -1687,6 +1687,9 @@ conversation:
     message_not_found: Impossibile trovare il messaggio
     link_unreadable: Questo link non apre un messaggio di Teams
     link_other_org: "Il messaggio è in %{name}. Passa a %{name} e apri di nuovo il link"
+    link_other_org_conversation: "Questa conversazione si trova in %{name}. Passa a %{name} e apri di nuovo il link"
+    conversation_not_found: "Impossibile trovare questa chat o questo canale"
+    new_chat_link_failed: "Impossibile aprire questo link per una nuova chat"
     no_access: Nessun accesso a questa chat
     not_connected: connessione assente
     posted_without_banner: "Pubblicato, ma Teams non ha accettato il banner."

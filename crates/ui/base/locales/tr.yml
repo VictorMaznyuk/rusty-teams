@@ -1687,6 +1687,9 @@ conversation:
     message_not_found: İleti bulunamadı
     link_unreadable: Bu bağlantı bir Teams iletisi açmaz
     link_other_org: "Bu ileti %{name} içinde. %{name} kuruluşuna geçin ve bağlantıyı yeniden açın"
+    link_other_org_conversation: "Bu konuşma %{name} içinde. %{name} kuruluşuna geçin ve bağlantıyı yeniden açın"
+    conversation_not_found: "Bu sohbet veya kanal bulunamadı"
+    new_chat_link_failed: "Bu yeni sohbet bağlantısı açılamadı"
     no_access: Bu sohbete erişim yok
     not_connected: bağlı değil
     posted_without_banner: "Gönderi yayımlandı ancak Teams başlık resmini kabul etmedi."

@@ -44,6 +44,8 @@ mod header_fit;
 #[cfg(any(test, feature = "test-support"))]
 pub use header_fit::TITLE_MIN_WIDTH as HEADER_TITLE_MIN_WIDTH;
 mod jump;
+#[cfg(test)]
+mod link_tests;
 mod notes_space;
 mod open;
 mod paging;

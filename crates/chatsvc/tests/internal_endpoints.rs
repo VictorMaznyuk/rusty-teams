@@ -51,6 +51,10 @@ const ALLOWED_PATHS: &[(&str, &str)] = &[
         "View account web link",
     ),
     ("ui/calendar-state/src/week.rs", "demo join link"),
+    (
+        "ui/conversation/src/views/conversation/link_tests.rs",
+        "Teams link test fixtures",
+    ),
 ];
 
 #[test]
