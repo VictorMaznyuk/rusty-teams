@@ -1877,6 +1877,10 @@ composer:
     adjust_enthusiastic: Coşkulu
     adjust_longer: Daha uzun
     adjust_professional: Profesyonel
+    action_gone: "Bu eylem artık yok."
+    agent_action: "Aracı eylemi"
+    agent_actions: "Aracı eylemleri"
+    no_message: "Bu sohbette üzerinde çalışılacak bir ileti yok."
     button: Copilot ile yaz
     custom: Özelleştirilmiş
     custom_placeholder: Nasıl ayarlanacağını anlatın, ör. daha samimi görünsün
