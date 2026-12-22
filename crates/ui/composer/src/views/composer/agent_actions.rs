@@ -12,7 +12,7 @@ use super::rewrite::COPILOT_NAME;
 use super::{COMPOSER_BUTTON_SIZE, COMPOSER_ICON_SIZE, Composer};
 use crate::i18n::tr;
 use crate::theme;
-use crate::views::message_actions::{Action, DelegateEntry, delegate_entries};
+use app_widgets::views::delegate_menu::{Action, DelegateEntry, delegate_entries};
 use crate::views::widgets::icon;
 
 pub const AGENT_ACTIONS_BUTTON_TAG: &str = "composer/actions/agents";
