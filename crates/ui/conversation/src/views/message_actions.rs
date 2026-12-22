@@ -15,6 +15,8 @@ use gpui_kit::*;
 use super::reaction_picker::{DoneHandler, Offer, PickHandler, ReactionPicker};
 use super::toolbar_placement::{HoverChange, TOOLBAR_HEIGHT, toolbar_slot};
 use super::widgets::{icon, symbol};
+use app_widgets::views::delegate_menu::delegate_entries;
+pub use app_widgets::views::delegate_menu::{Action, DelegateEntry};
 use crate::emoticons::emoji_presentation;
 use crate::forward_selection::{forward_label, multiple_messages_label, this_message_label};
 use crate::i18n::tr;
@@ -28,20 +30,10 @@ pub const TOOLBAR_EDIT_TAG: &str = "message-toolbar-edit";
 const BAR_BUTTON: f32 = 30.;
 const BAR_PADDING: f32 = 3.;
 const BAR_ICON: f32 = 16.;
-const DELEGATE_ITEM_WIDTH: f32 = 188.;
-const DELEGATE_AGENT_SIZE: f32 = 11.;
 const ADD_REACTION_ICON: f32 = 15.;
 const ADD_REACTION_EXTRA_WIDTH: f32 = 8.;
 
-pub type Action = Rc<dyn Fn(&mut Window, &mut App)>;
 pub type OpenChange = Rc<dyn Fn(bool, &mut Window, &mut App)>;
-
-#[derive(Clone)]
-pub struct DelegateEntry {
-    pub label: String,
-    pub agent_name: String,
-    pub action: Action,
-}
 
 pub struct MessageMenu {
     pub key: String,
@@ -436,53 +428,6 @@ fn more_button(menu: &MessageMenu, cx: &App) -> AnyElement {
         })
         .on_open_change(move |open, window, cx| pin(*open, window, cx))
         .into_any_element()
-}
-
-pub(crate) fn delegate_entries(
-    popup: PopupMenu,
-    entries: &[DelegateEntry],
-    manage_agents: Option<Action>,
-) -> PopupMenu {
-    let mut popup = popup;
-    for entry in entries {
-        popup = popup.item(delegate_item(entry));
-    }
-    if let Some(manage_agents) = manage_agents {
-        popup = popup.separator().item(
-            PopupMenuItem::element(|_, _| {
-                div()
-                    .text_color(theme::text_muted())
-                    .child(tr("message_menu.manage_actions"))
-            })
-            .on_click(move |_, window, cx| manage_agents(window, cx)),
-        );
-    }
-    popup
-}
-
-fn delegate_item(entry: &DelegateEntry) -> PopupMenuItem {
-    let (label, agent_name, action) = (
-        entry.label.clone(),
-        entry.agent_name.clone(),
-        entry.action.clone(),
-    );
-    PopupMenuItem::element(move |_, _| {
-        h_flex()
-            .w(px(DELEGATE_ITEM_WIDTH))
-            .gap(px(12.))
-            .items_center()
-            .justify_between()
-            .child(div().flex_1().min_w_0().truncate().child(label.clone()))
-            .child(
-                div()
-                    .flex_none()
-                    .text_size(px(DELEGATE_AGENT_SIZE))
-                    .text_color(theme::text_faint())
-                    .child(agent_name.clone()),
-            )
-    })
-    .icon(IconName::Bot)
-    .on_click(move |_, window, cx| action(window, cx))
 }
 
 fn delegate_button(menu: &MessageMenu, cx: &App) -> AnyElement {
