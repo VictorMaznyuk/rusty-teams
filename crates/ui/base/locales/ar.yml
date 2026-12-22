@@ -142,6 +142,7 @@ settings:
     ringtones: "نغمات الرنين"
     server: "الخادم"
     teams_and_channels: "الفِرق والقنوات"
+    custom_build: "إصدار مخصص"
   calendar:
     section_google: جوجل
     section_caldav: CALDAV
@@ -363,6 +364,9 @@ settings:
     ringtones: نغمات الرنين
   about:
     build: "الإصدار"
+    built: "تاريخ البناء"
+    custom_build_intro: "يتضمن هذا الإصدار تغييرات غير موجودة في الإصدار الرسمي:"
+    custom_build_name: "إصدار مخصص"
   account:
     alert_banner: "عرض في الشريط"
     alert_feed: "عرض في النشاط"
