@@ -1,0 +1,3 @@
+Teams links open in the app | https://github.com/danieldaeschle/rusty-teams/issues/441
+Agent actions on the draft | https://github.com/danieldaeschle/rusty-teams/issues/460
+Custom build notes in Settings > About | https://github.com/VictorMaznyuk/rusty-teams/tree/feat/custom-build-notes
