@@ -182,6 +182,7 @@ settings:
     captions: "PHỤ ĐỀ VÀ BẢN CHÉP LỜI"
     server: "MÁY CHỦ"
     teams_and_channels: "TEAMS VÀ KÊNH"
+    custom_build: "BẢN DỰNG TÙY CHỈNH"
   calendar:
     section_google: "GOOGLE"
     section_caldav: "CALDAV"
@@ -469,6 +470,9 @@ settings:
     identify_me_unavailable: "Không thể đọc cài đặt này từ tài khoản Teams của bạn."
   about:
     build: "Bản dựng"
+    built: "Ngày dựng"
+    custom_build_intro: "Bản dựng này có các thay đổi không có trong bản phát hành chính thức:"
+    custom_build_name: "Bản dựng tùy chỉnh"
   account:
     alert_banner: "Hiển thị trong biểu ngữ"
     alert_feed: "Hiển thị trong Hoạt động"

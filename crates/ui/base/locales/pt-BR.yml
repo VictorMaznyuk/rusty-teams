@@ -182,6 +182,7 @@ settings:
     captions: "LEGENDAS E TRANSCRIÇÕES"
     server: "SERVIDOR"
     teams_and_channels: "EQUIPES E CANAIS"
+    custom_build: "COMPILAÇÃO PERSONALIZADA"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -469,6 +470,9 @@ settings:
     identify_me_unavailable: "Não foi possível ler esta configuração da sua conta do Teams."
   about:
     build: "Compilação"
+    built: "Compilado"
+    custom_build_intro: "Esta compilação inclui alterações que não estão na versão oficial:"
+    custom_build_name: "Compilação personalizada"
   account:
     alert_banner: "Mostrar no banner"
     alert_feed: "Mostrar em Atividade"
