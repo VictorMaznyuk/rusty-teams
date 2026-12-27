@@ -5,8 +5,8 @@ use gpui_kit::*;
 
 use crate::i18n::tr;
 use crate::views::settings_rows::{ROW_INSET, caption, control_row, row, text_button};
-use app_ui_kit::theme;
 use crate::{format, updater};
+use app_ui_kit::theme;
 
 const NOTES_INTRO: &str = "settings.about.custom_build_intro";
 
