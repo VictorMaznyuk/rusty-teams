@@ -1,0 +1,6 @@
+# Title and link shown in Settings > About for each patch branch: <branch> | <title> | <https link>.
+# rebuild-local.sh writes the lines of the branches in .fork/patches to packaging/build-notes.txt.
+feat/open-message-link | Teams message links open in the app | https://github.com/danieldaeschle/rusty-teams/pull/166
+fix/teams-links-in-app | Teams links open in the app | https://github.com/danieldaeschle/rusty-teams/issues/441
+feat/composer-agent-actions | Agent actions on the draft | https://github.com/danieldaeschle/rusty-teams/issues/460
+feat/custom-build-notes | Custom build notes in Settings > About | https://github.com/VictorMaznyuk/rusty-teams/tree/feat/custom-build-notes
