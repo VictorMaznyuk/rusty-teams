@@ -182,6 +182,7 @@ settings:
     captions: "СУБТИТРЫ И РАСШИФРОВКИ"
     server: "СЕРВЕР"
     teams_and_channels: "КОМАНДЫ И КАНАЛЫ"
+    custom_build: "СОБСТВЕННАЯ СБОРКА"
   calendar:
     section_google: GOOGLE
     section_caldav: CALDAV
@@ -459,6 +460,9 @@ settings:
     identify_me_unavailable: "Не удалось прочитать этот параметр из вашей учетной записи Teams."
   about:
     build: "Сборка"
+    built: "Собрано"
+    custom_build_intro: "Эта сборка содержит изменения, которых нет в официальном выпуске:"
+    custom_build_name: "Собственная сборка"
   account:
     alert_banner: "Показывать в баннере"
     alert_feed: "Показывать в «Действиях»"
