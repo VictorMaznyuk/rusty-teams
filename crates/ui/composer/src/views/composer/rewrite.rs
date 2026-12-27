@@ -251,6 +251,7 @@ impl Composer {
         self.rewrite.result = Some(RewriteResult {
             label: label.to_owned(),
             writer: writer.to_owned(),
+            mentions: Vec::new(),
             answer: RewriteAnswer::Failed(text.to_owned()),
         });
         cx.notify();

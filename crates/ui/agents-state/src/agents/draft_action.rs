@@ -49,7 +49,12 @@ pub fn draft_prompt(
     } else {
         format!("My notes for the reply: {notes}")
     };
-    let mut prompt = build_prompt(action, &context, &extra, "", &action.agent_id);
+    // The profile only picks a variant of the Build this template, which the composer does not offer.
+    let agent = AgentProfile {
+        id: action.agent_id.clone(),
+        ..AgentProfile::default()
+    };
+    let mut prompt = build_prompt(action, &context, &extra, "", &agent);
     if !extra.is_empty() && !action.prompt_template.contains("{extra}") {
         prompt = format!("{prompt}\n\n{extra}");
     }
