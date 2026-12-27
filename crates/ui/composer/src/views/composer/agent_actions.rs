@@ -12,8 +12,8 @@ use super::rewrite::COPILOT_NAME;
 use super::{COMPOSER_BUTTON_SIZE, COMPOSER_ICON_SIZE, Composer};
 use crate::i18n::tr;
 use crate::theme;
-use app_widgets::views::delegate_menu::{Action, DelegateEntry, delegate_entries};
 use crate::views::widgets::icon;
+use app_widgets::views::delegate_menu::{Action, DelegateEntry, delegate_entries};
 
 pub const AGENT_ACTIONS_BUTTON_TAG: &str = "composer/actions/agents";
 const BUTTON_LABEL: &str = "composer.rewrite.agent_actions";
