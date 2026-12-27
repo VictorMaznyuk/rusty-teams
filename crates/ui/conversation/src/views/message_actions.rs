@@ -19,8 +19,6 @@ use super::reminder_time_dialog::open_reminder_time;
 use super::toolbar_placement::{HoverChange, TOOLBAR_HEIGHT, toolbar_slot};
 use super::widgets::{icon, symbol};
 use crate::app_state::AppState;
-use app_widgets::views::delegate_menu::delegate_entries;
-pub use app_widgets::views::delegate_menu::{Action, DelegateEntry};
 use crate::forward_selection::{forward_label, multiple_messages_label, this_message_label};
 use crate::i18n::{tr, tr_with};
 use crate::post_follow::follow_label;
@@ -28,6 +26,8 @@ use crate::reminders::ReminderChoice;
 use crate::rows::{ReadBy, reaction_glyph};
 use crate::share_outlook::share_to_outlook_label;
 use crate::theme::{self, ElevatedSurface as _};
+use app_widgets::views::delegate_menu::delegate_entries;
+pub use app_widgets::views::delegate_menu::{Action, DelegateEntry};
 
 pub const MESSAGE_TOOLBAR_TAG: &str = "message-toolbar";
 pub const TOOLBAR_EDIT_TAG: &str = "message-toolbar-edit";
