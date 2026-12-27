@@ -1,0 +1,3 @@
+# Tests the desktop build skips, one exact name per line, each with why. Remove a line once upstream fixes it.
+# Fails on clean upstream main a180d761 (2026-12-27), not from a fork patch: the week view stays after the click.
+layout_guard::frames::calendar_keys_work_in_month_view_after_a_click_in_the_week_grid
