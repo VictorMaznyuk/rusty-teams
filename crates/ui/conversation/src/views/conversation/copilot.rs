@@ -64,7 +64,7 @@ enum CopilotAnswer {
 }
 
 impl ConversationView {
-    fn copilot_chat_id(&self) -> Option<String> {
+    pub(super) fn copilot_chat_id(&self) -> Option<String> {
         match &self.current.as_ref()?.selection {
             Selection::Chat(chat_id) => Some(chat_id.clone()),
             Selection::Channel(_) => None,
@@ -72,6 +72,9 @@ impl ConversationView {
     }
 
     pub(super) fn copilot_label(&self, cx: &App) -> String {
+        if crate::agents::show_agents_instead_of_copilot(cx) {
+            return self.agents_chat_label(cx);
+        }
         let name = writer_display_name(cx);
         if self.copilot.open {
             tr_with("conversation.copilot.close", &[("name", name.as_str())])
@@ -87,6 +90,10 @@ impl ConversationView {
     }
 
     pub(super) fn copilot_button(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        self.copilot_chat_id()?;
+        if crate::agents::show_agents_instead_of_copilot(cx) {
+            return self.agents_chat_button(cx);
+        }
         if !self.copilot_offered(cx) {
             return None;
         }
@@ -108,6 +115,10 @@ impl ConversationView {
     }
 
     pub(super) fn toggle_copilot(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::agents::show_agents_instead_of_copilot(cx) {
+            self.toggle_agents_chat(window, cx);
+            return;
+        }
         self.copilot.open = !self.copilot.open;
         if self.copilot.open && self.copilot.input.is_none() {
             let name = writer_display_name(cx);

@@ -1,4 +1,5 @@
 mod chat_run;
+pub use chat_run::ask_chat;
 pub mod demo;
 pub mod draft_action;
 pub mod errors;
@@ -37,7 +38,7 @@ const MCP_POLL_INTERVAL: Duration = Duration::from_millis(100);
 const MCP_WAIT_LIMIT: Duration = Duration::from_secs(5);
 const MCP_CONFIG_FOLDER: &str = "agent-mcp";
 
-fn mcp_config_directory() -> Option<PathBuf> {
+pub fn mcp_config_directory() -> Option<PathBuf> {
     ::store::account::process()
         .data_local_dir()
         .map(|folder| folder.join(MCP_CONFIG_FOLDER))
@@ -61,6 +62,27 @@ pub fn local_writer(cx: &App) -> Option<AgentProfile> {
 /// agent, or Copilot when the account has it.
 pub fn writer_available(state: &AppState, cx: &App) -> bool {
     local_writer(cx).is_some() || state.copilot_available()
+}
+
+/// True when the chat header shows Agents instead of Copilot.
+pub fn show_agents_instead_of_copilot(cx: &App) -> bool {
+    runs_handle(cx).is_some_and(|runs| runs.read(cx).settings().show_agents_instead_of_copilot)
+}
+
+/// All configured agents, CLI and API, in the order Settings lists them.
+pub fn chat_agents(cx: &App) -> Vec<AgentProfile> {
+    runs_handle(cx)
+        .map(|runs| runs.read(cx).settings().agents.clone())
+        .unwrap_or_default()
+}
+
+/// The agent selected in the chat Agents panel, or the first configured agent.
+pub fn chat_agent_profile(cx: &App) -> Option<AgentProfile> {
+    runs_handle(cx)?
+        .read(cx)
+        .settings()
+        .chat_agent_profile()
+        .cloned()
 }
 
 pub fn agents_enabled(cx: &App) -> bool {
